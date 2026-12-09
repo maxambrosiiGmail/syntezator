@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Русский текст для KVM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KVM RU">
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f7f7f5;--fg:#1c1c1a;--mut:#6b6b66;--card:#fff;--bd:#dcdcd6;--ac:#c2410c;--ok:#15803d}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ececE8;--mut:#a0a09a;--card:#22221f;--bd:#3a3a35;--ac:#fb923c;--ok:#4ade80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,system-ui,sans-serif;padding:16px;max-width:640px;margin-inline:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+h1{font-size:20px;margin:4px 0 4px}
+p.s{margin:0 0 14px;color:var(--mut);font-size:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+textarea{width:100%;min-height:110px;border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit;background:var(--card);color:var(--fg);resize:vertical}
+.chunk{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:8px}
+.chunk .t{font-size:12px;font-weight:600;margin-bottom:4px}
+.chunk .t.ru{color:var(--ac)}.chunk .t.en{color:var(--ok)}
+.chunk code{display:block;word-break:break-all;white-space:pre-wrap;font:15px/1.4 ui-monospace,Menlo,monospace;margin-bottom:8px}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:8px 14px;background:var(--fg);color:var(--bg)}
+.how{margin-top:18px;font-size:14px;color:var(--mut)}
+.how ol{padding-left:20px;margin:6px 0}
+</style>
+<h1>Русский текст для KVM</h1>
+<p class="s">Пиши по-русски, копируй результат и вставляй в Paste text на KVM.</p>
+<label for="i">Текст</label>
+<textarea id="i" placeholder="Привет, как дела? Всё хорошо."></textarea>
+<label>Что вставлять в KVM</label>
+<div id="o"></div>
+<div class="how">
+<b>Как пользоваться</b>
+<ol>
+<li>В Windows включи нужную раскладку в трее: РУС для красного блока, ENG для зелёного.</li>
+<li>Поставь курсор в нужное поле на экране KVM.</li>
+<li>Скопируй блок здесь и вставь в KVM через Paste text.</li>
+</ol>
+Раскладка KVM должна быть English (US).
+</div>
+<script>
+var lo="йцукенгшщзхъфывапролджэячсмитьбюё", la="qwertyuiop[]asdfghjkl;'zxcvbnm,.`";
+var m={};
+for(var k=0;k<lo.length;k++){m[lo[k]]=la[k];m[lo[k].toUpperCase()]=la[k].toUpperCase();}
+Object.assign(m,{"Х":"{","Ъ":"}","Ж":":","Э":"\"","Б":"<","Ю":">","Ё":"~",
+".":"/",",":"?","\"":"@","№":"#",";":"$",":":"^","?":"&","/":"|"});
+function conv(s){var r="";for(var c of s)r+=(m[c]!==undefined?m[c]:c);return r}
+function render(){
+ var t=document.getElementById("i").value,o=document.getElementById("o");
+ o.innerHTML="";
+ if(!t.trim())return;
+ var parts=t.split(/([A-Za-z]+)/).filter(function(x){return x!==""});
+ var chunks=[];
+ parts.forEach(function(p){
+  var lat=/^[A-Za-z]+$/.test(p);
+  var last=chunks[chunks.length-1];
+  if(last&&last.lat===lat)last.s+=p;else chunks.push({lat:lat,s:p});
+ });
+ chunks.forEach(function(c){
+  var text=c.lat?c.s:conv(c.s);
+  var d=document.createElement("div");d.className="chunk";
+  var h=document.createElement("div");h.className="t "+(c.lat?"en":"ru");
+  h.textContent=c.lat?"Раскладка ENG":"Раскладка РУС";
+  var cd=document.createElement("code");cd.textContent=text;
+  var b=document.createElement("button");b.textContent="Copy";
+  b.onclick=function(){
+   try{navigator.clipboard.writeText(text).then(function(){b.textContent="Скопировано"},function(){sel(cd)})}catch(e){sel(cd)}
+   setTimeout(function(){b.textContent="Copy"},1500);
+  };
+  d.appendChild(h);d.appendChild(cd);d.appendChild(b);o.appendChild(d);
+ });
+}
+function sel(n){var r=document.createRange();r.selectNodeContents(n);var s=getSelection();s.removeAllRanges();s.addRange(r)}
+document.getElementById("i").addEventListener("input",render);
+</script>
+</body>
+</html>
